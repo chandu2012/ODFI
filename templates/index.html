@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Object Detection App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Object Detection from Image</h1>
+
+    <form id="uploadForm" method="post" action="/detect" enctype="multipart/form-data">
+        <label for="image">Choose an image:</label>
+        <input type="file" id="image" name="image" accept="image/*" required><br><br>
+
+        <label for="query">Object to search for:</label>
+        <input type="text" id="query" name="query" placeholder="e.g. person, dog, apple" required>
+        <button type="button" onclick="startVoiceInput()">🎤 Voice Input</button><br><br>
+
+        <button type="submit">Detect</button>
+    </form>
+
+    <br>
+
+    {% if result %}
+        <div id="resultMsg">
+            <h2>{{ result }}</h2>
+        </div>
+
+        <script>
+            // Speak only once
+            if ("{{ voice_output }}") {
+                const msg = new SpeechSynthesisUtterance("{{ voice_output }}");
+                window.speechSynthesis.cancel();  // prevent duplicates
+                window.speechSynthesis.speak(msg);
+            }
+        </script>
+    {% endif %}
+
+    {% if image_data %}
+        <h3>Detected Image:</h3>
+        <img src="data:image/jpeg;base64,{{ image_data }}" style="max-width: 600px; border: 2px solid #444;">
+    {% endif %}
+
+    <script>
+        function startVoiceInput() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.onresult = function(event) {
+                document.getElementById('query').value = event.results[0][0].transcript;
+            };
+            recognition.start();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+
+# TensorFlow model checkpoints
+ssd_mobilenet_v2_fpnlite_320x320_coco17_tpu-8/checkpoint/
+
+# OS files
+.DS_Store
+Thumbs.db
